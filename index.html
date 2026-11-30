@@ -13,14 +13,14 @@
 
   <style>
     :root {
-      --bg-dark: #090b10;
-      --bg-card: rgba(20, 25, 38, 0.85);
-      --bg-input: rgba(13, 17, 26, 0.94);
+      --bg-dark: #080a0f;
+      --bg-card: rgba(19, 24, 36, 0.86);
+      --bg-input: rgba(12, 16, 25, 0.94);
       --gold: #f5b942;
-      --gold-dark: #c98e1e;
-      --gold-glow: rgba(245, 185, 66, 0.25);
+      --gold-dark: #c88b19;
+      --gold-glow: rgba(245, 185, 66, 0.24);
       --green: #10b981;
-      --green-glow: rgba(16, 185, 129, 0.28);
+      --green-glow: rgba(16, 185, 129, 0.26);
       --red: #ef4444;
       --text-main: #f3f4f6;
       --text-muted: #9ca3af;
@@ -37,42 +37,28 @@
     }
 
     body {
-      background: radial-gradient(circle at top right, #161d30 0%, var(--bg-dark) 55%);
+      background: radial-gradient(circle at top right, #151c2e 0%, var(--bg-dark) 58%);
       color: var(--text-main);
       min-height: 100vh;
-      padding-bottom: 32px;
+      padding-bottom: 36px;
       overflow-x: hidden;
     }
 
-    .num {
+    .num, input[type="tel"] {
       font-variant-numeric: lining-nums;
       direction: ltr;
       unicode-bidi: isolate;
     }
 
-    .glass {
-      background: var(--bg-card);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
-      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
-    }
-
-    .glass-gold {
-      border-color: var(--border-gold);
-      box-shadow: 0 8px 32px rgba(245, 185, 66, 0.08);
-    }
-
+    /* Topbar */
     .topbar {
       position: sticky;
       top: 0;
       z-index: 50;
-      background: rgba(9, 11, 16, 0.92);
-      backdrop-filter: blur(12px);
+      background: rgba(8, 10, 15, 0.92);
+      backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
-      padding: 12px 16px;
+      padding: 13px 18px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -83,7 +69,7 @@
       align-items: center;
       gap: 10px;
       font-weight: 800;
-      font-size: 1.15rem;
+      font-size: 1.18rem;
       background: linear-gradient(135deg, #ffe082, var(--gold));
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
@@ -94,24 +80,17 @@
       font-size: 1.25rem;
     }
 
-    .conn-badge {
-      font-size: 0.72rem;
-      padding: 4px 10px;
+    .worker-pill {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--gold);
+      background: rgba(245, 185, 66, 0.12);
+      border: 1px solid var(--border-gold);
+      padding: 4px 12px;
       border-radius: 20px;
-      background: rgba(16, 185, 129, 0.15);
-      color: var(--green);
-      border: 1px solid rgba(16, 185, 129, 0.3);
-      display: flex;
-      align-items: center;
-      gap: 5px;
     }
 
-    .conn-badge.offline {
-      background: rgba(245, 158, 11, 0.15);
-      color: #fbbf24;
-      border-color: rgba(245, 158, 11, 0.3);
-    }
-
+    /* Container & Glass */
     .container {
       max-width: 520px;
       margin: 0 auto;
@@ -119,6 +98,34 @@
       display: flex;
       flex-direction: column;
       gap: 16px;
+    }
+
+    .glass {
+      background: var(--bg-card);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 10px 34px rgba(0, 0, 0, 0.38);
+    }
+
+    .glass-gold {
+      border-color: var(--border-gold);
+      box-shadow: 0 10px 34px rgba(245, 185, 66, 0.08);
+    }
+
+    /* Shimmer Skeleton */
+    .skeleton-box {
+      background: linear-gradient(90deg, rgba(255,255,255,0.04) 25%, rgba(245,185,66,0.12) 50%, rgba(255,255,255,0.04) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.4s infinite linear;
+      border-radius: 12px;
+    }
+
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
     }
 
     label {
@@ -148,24 +155,25 @@
 
     .btn {
       width: 100%;
-      padding: 13px 16px;
+      padding: 12px 14px;
       border: none;
       border-radius: 12px;
       font-weight: 700;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 7px;
       transition: transform 0.15s, opacity 0.2s;
     }
 
     .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
     .btn-gold {
       background: linear-gradient(135deg, var(--gold), var(--gold-dark));
-      color: #0b0d12;
+      color: #090b10;
       box-shadow: 0 4px 18px var(--gold-glow);
     }
 
@@ -173,6 +181,12 @@
       background: linear-gradient(135deg, #10b981, #059669);
       color: #fff;
       box-shadow: 0 4px 16px var(--green-glow);
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.38);
+      color: #f87171;
     }
 
     .btn-outline {
@@ -188,7 +202,7 @@
       width: auto;
     }
 
-    /* Online Toggle Banner */
+    /* Online Switch Banner */
     .online-banner {
       display: flex;
       align-items: center;
@@ -227,6 +241,7 @@
       box-shadow: 0 0 16px var(--green-glow);
     }
 
+    /* Stats Grid */
     .stats-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -234,11 +249,16 @@
     }
 
     .stat-card {
-      background: rgba(15, 19, 30, 0.88);
+      background: rgba(14, 18, 29, 0.9);
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 14px 10px;
       text-align: center;
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
     }
 
     .stat-val {
@@ -248,8 +268,9 @@
       margin-top: 4px;
     }
 
+    /* Task Items */
     .task-item {
-      background: rgba(15, 19, 30, 0.92);
+      background: rgba(14, 18, 29, 0.92);
       border: 1px solid var(--border-gold);
       border-radius: 14px;
       padding: 14px;
@@ -277,6 +298,12 @@
       border: 1px solid var(--border);
     }
 
+    .task-actions-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 8px;
+    }
+
     .badge-wait {
       font-size: 0.8rem;
       padding: 4px 11px;
@@ -286,9 +313,33 @@
       color: #fbbf24;
     }
 
+    /* Confirmation Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(6px);
+      z-index: 120;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-card {
+      background: #131824;
+      border: 1px solid var(--border-gold);
+      border-radius: 18px;
+      max-width: 400px;
+      width: 100%;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+    }
+
+    /* Toast */
     .toast {
       position: fixed;
-      top: 70px;
+      top: 68px;
       left: 50%;
       transform: translateX(-50%) translateY(-20px);
       background: #1e293b;
@@ -296,13 +347,13 @@
       border: 1px solid var(--border-gold);
       padding: 10px 18px;
       border-radius: 12px;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       font-weight: 700;
-      z-index: 100;
+      z-index: 150;
       opacity: 0;
       pointer-events: none;
       transition: all 0.25s ease;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.55);
       white-space: nowrap;
     }
 
@@ -321,15 +372,25 @@
       <i class="fa-solid fa-bolt"></i>
       <span>بوابة المُحدِّثين</span>
     </div>
-    <span id="connStatus" class="conn-badge offline">
-      <i class="fa-solid fa-circle" style="font-size:7px;"></i> جاري الربط...
-    </span>
+    <span id="headerWorkerBadge" class="worker-pill hidden"></span>
   </header>
 
   <div id="toast" class="toast"></div>
 
-  <!-- ================= WORKER LOGIN ================= -->
-  <main id="workerLoginView" class="container">
+  <!-- ================= 0. SHIMMER SKELETON LOADING ================= -->
+  <main id="loadingSkeletonView" class="container">
+    <div class="glass">
+      <div class="skeleton-box" style="height: 68px; width: 100%; margin-bottom: 14px;"></div>
+      <div class="stats-grid" style="margin-bottom: 14px;">
+        <div class="stat-card"><div class="skeleton-box" style="height: 46px;"></div></div>
+        <div class="stat-card"><div class="skeleton-box" style="height: 46px;"></div></div>
+      </div>
+      <div class="skeleton-box" style="height: 90px; width: 100%;"></div>
+    </div>
+  </main>
+
+  <!-- ================= 1. WORKER LOGIN ================= -->
+  <main id="workerLoginView" class="container hidden">
     <div class="glass glass-gold" style="margin-top: 24px;">
       <div style="text-align:center; margin-bottom:20px;">
         <i class="fa-solid fa-user-check" style="font-size:2.5rem; color:var(--gold); margin-bottom:8px;"></i>
@@ -339,7 +400,7 @@
 
       <div style="margin-bottom:12px;">
         <label>رقم الهاتف</label>
-        <input type="text" id="wPhoneInp" placeholder="09xxxxxxxx" oninput="this.value = toEnDigits(this.value)" />
+        <input type="tel" id="wPhoneInp" placeholder="09xxxxxxxx" oninput="this.value = toEnDigits(this.value)" />
       </div>
 
       <div style="margin-bottom:16px;">
@@ -353,12 +414,20 @@
     </div>
   </main>
 
-  <!-- ================= WORKER DASHBOARD ================= -->
+  <!-- ================= 2. FROZEN / SUSPENDED VIEW ================= -->
+  <main id="workerFrozenView" class="container hidden">
+    <div class="glass" style="margin-top: 24px; text-align:center; border-color: rgba(239,68,68,0.4);">
+      <i class="fa-solid fa-ban" style="font-size:2.6rem; color:var(--red); margin-bottom:10px;"></i>
+      <h2 style="font-size:1.2rem; margin-bottom:6px;">الحساب موقوف مؤقتاً</h2>
+      <p style="color:var(--text-muted); font-size:0.86rem;">تم إيقاف هذا الحساب من قِبل الإدارة.</p>
+    </div>
+  </main>
+
+  <!-- ================= 3. WORKER DASHBOARD ================= -->
   <main id="workerPanelView" class="container hidden">
-    <!-- Greeting & Online Switch -->
+    <!-- Online Status Switch -->
     <div id="workerOnlineBanner" class="online-banner">
       <div>
-        <div style="font-size:0.8rem; color:var(--gold); font-weight:700;" id="workerGreeting">مرحباً</div>
         <div style="font-weight:800; font-size:1rem;" id="workerStatusTitle">غير متصل حالياً</div>
         <div style="font-size:0.78rem; color:var(--text-muted);" id="workerStatusSub">اضغط متصل لاستقبال الأرقام فوراً</div>
       </div>
@@ -368,19 +437,19 @@
       </button>
     </div>
 
-    <!-- Stats -->
+    <!-- Current Cycle Stats -->
     <div class="stats-grid">
       <div class="stat-card">
-        <div style="font-size:0.78rem; color:var(--text-muted);">الأرقام المنجزة</div>
-        <div class="stat-val num" id="workerDoneCount">0</div>
+        <div class="stat-label">تم تحديثه (الحالي)</div>
+        <div class="stat-val num" style="color:var(--green);" id="workerDoneCount">0</div>
       </div>
       <div class="stat-card">
-        <div style="font-size:0.78rem; color:var(--text-muted);">المستحقات الحالية (SDG)</div>
+        <div class="stat-label">المستحقات (SDG)</div>
         <div class="stat-val num" id="workerEarnings">0</div>
       </div>
     </div>
 
-    <!-- Assigned Serials Queue -->
+    <!-- Incoming Serials -->
     <div class="glass">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
         <h3 style="font-size:1.05rem;">
@@ -394,6 +463,22 @@
       </div>
     </div>
   </main>
+
+  <!-- ================= CONFIRMATION MODAL ================= -->
+  <div id="confirmModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeConfirmModal()">
+    <div class="modal-card">
+      <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
+        <i id="modalIcon" class="fa-solid fa-circle-question" style="font-size:1.5rem; color:var(--green);"></i>
+        <h3 id="modalTitle" style="font-size:1.1rem;">تأكيد الإجراء</h3>
+      </div>
+      <p id="modalMsg" style="font-size:0.9rem; color:var(--text-muted); line-height:1.65; margin-bottom:18px;"></p>
+
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+        <button class="btn btn-outline" onclick="closeConfirmModal()">تراجع</button>
+        <button class="btn btn-green" id="modalConfirmBtn">نعم، متأكد</button>
+      </div>
+    </div>
+  </div>
 
   <script>
     const firebaseConfig = {
@@ -410,9 +495,10 @@
     firebase.initializeApp(firebaseConfig);
     const db = firebase.database();
 
-    let currentWorker = JSON.parse(localStorage.getItem("haddith_worker_session") || "null");
+    let currentWorker = JSON.parse(localStorage.getItem("haddith_worker_v2") || "null");
+    let initialLoaded = false;
     let state = {
-      settings: { routingMode: "auto" },
+      settings: { priorityWorkerId: "auto" },
       users: {},
       tasks: {}
     };
@@ -432,6 +518,35 @@
       setTimeout(() => t.classList.remove("show"), 2600);
     }
 
+    // =========================================================================
+    // نافذة التأكيد (هل أنت متأكد؟)
+    // =========================================================================
+    function openConfirmModal({ title, message, icon, color, btnText, btnClass, onConfirm }) {
+      document.getElementById("modalTitle").textContent = title;
+      document.getElementById("modalMsg").innerHTML = message;
+
+      const iconEl = document.getElementById("modalIcon");
+      iconEl.className = `fa-solid ${icon}`;
+      iconEl.style.color = color;
+
+      const confirmBtn = document.getElementById("modalConfirmBtn");
+      confirmBtn.textContent = btnText;
+      confirmBtn.className = `btn ${btnClass}`;
+      confirmBtn.onclick = () => {
+        closeConfirmModal();
+        onConfirm();
+      };
+
+      document.getElementById("confirmModal").classList.remove("hidden");
+    }
+
+    function closeConfirmModal() {
+      document.getElementById("confirmModal").classList.add("hidden");
+    }
+
+    // =========================================================================
+    // تسجيل الدخول والتوجيه
+    // =========================================================================
     async function loginWorker() {
       const phone = toEnDigits(document.getElementById("wPhoneInp").value.trim());
       const pass = document.getElementById("wPassInp").value.trim();
@@ -447,11 +562,10 @@
         const found = Object.entries(users).find(([id, u]) => u.role === "worker" && u.phone === phone && u.pass === pass);
 
         if (!found) return showToast("بيانات الدخول غير صحيحة");
-        if (found[1].disabled) return showToast("تم إيقاف حسابك من الإدارة");
 
         currentWorker = { id: found[0], ...found[1] };
-        localStorage.setItem("haddith_worker_session", JSON.stringify(currentWorker));
-        checkWorkerView();
+        localStorage.setItem("haddith_worker_v2", JSON.stringify(currentWorker));
+        routeWorkerView(true);
       } catch (e) {
         showToast("خطأ في الاتصال بالشبكة");
       } finally {
@@ -459,58 +573,81 @@
       }
     }
 
-    function checkWorkerView() {
-      const loggedIn = !!currentWorker;
-      document.getElementById("workerLoginView").classList.toggle("hidden", loggedIn);
-      document.getElementById("workerPanelView").classList.toggle("hidden", !loggedIn);
-      if (loggedIn) renderWorkerDashboard(true);
+    function routeWorkerView(force = false) {
+      if (!initialLoaded) return;
+
+      document.getElementById("loadingSkeletonView").classList.add("hidden");
+      document.getElementById("workerLoginView").classList.add("hidden");
+      document.getElementById("workerFrozenView").classList.add("hidden");
+      document.getElementById("workerPanelView").classList.add("hidden");
+
+      const badge = document.getElementById("headerWorkerBadge");
+
+      if (!currentWorker) {
+        badge.classList.add("hidden");
+        document.getElementById("workerLoginView").classList.remove("hidden");
+        return;
+      }
+
+      badge.classList.remove("hidden");
+      badge.textContent = currentWorker.name;
+
+      if (currentWorker.disabled || currentWorker.status === "frozen") {
+        document.getElementById("workerFrozenView").classList.remove("hidden");
+        return;
+      }
+
+      document.getElementById("workerPanelView").classList.remove("hidden");
+      renderWorkerDashboard(force);
     }
 
-    function initFirebaseSync() {
-      db.ref(".info/connected").on("value", snap => {
-        const el = document.getElementById("connStatus");
-        if (snap.val() === true) {
-          el.className = "conn-badge";
-          el.innerHTML = `<i class="fa-solid fa-circle" style="font-size:7px;"></i> متصل لحظياً`;
-        } else {
-          el.className = "conn-badge offline";
-          el.innerHTML = `<i class="fa-solid fa-circle" style="font-size:7px;"></i> جاري الاتصال...`;
+    function initSync() {
+      const fallbackTimer = setTimeout(() => {
+        if (!initialLoaded) {
+          initialLoaded = true;
+          routeWorkerView(true);
         }
-      });
+      }, 2500);
 
       db.ref("haddith_settings").on("value", snap => {
         if (snap.val()) state.settings = { ...state.settings, ...snap.val() };
+        claimWaitingTasksIfEligible();
       });
 
       db.ref("haddith_users").on("value", snap => {
         state.users = snap.val() || {};
         if (currentWorker && state.users[currentWorker.id]) {
-          if (state.users[currentWorker.id].disabled) {
-            currentWorker = null;
-            localStorage.removeItem("haddith_worker_session");
-            checkWorkerView();
-            return showToast("تم إيقاف حسابك من الإدارة");
-          }
           currentWorker = { id: currentWorker.id, ...state.users[currentWorker.id] };
-          localStorage.setItem("haddith_worker_session", JSON.stringify(currentWorker));
+          localStorage.setItem("haddith_worker_v2", JSON.stringify(currentWorker));
         }
-        claimWaitingTasksIfOnline();
-        renderWorkerDashboard();
+        claimWaitingTasksIfEligible();
+        initialLoaded = true;
+        clearTimeout(fallbackTimer);
+        routeWorkerView();
       });
 
       db.ref("haddith_tasks").on("value", snap => {
         state.tasks = snap.val() || {};
-        claimWaitingTasksIfOnline();
-        renderWorkerDashboard();
+        claimWaitingTasksIfEligible();
+        initialLoaded = true;
+        clearTimeout(fallbackTimer);
+        routeWorkerView();
       });
     }
 
-    // سحب أي أرقام منتظرة تلقائياً بمجرد تفعيل زر "متصل"
-    function claimWaitingTasksIfOnline() {
-      if (!currentWorker || !currentWorker.online || currentWorker.disabled) return;
-      if (state.settings.routingMode !== "auto") return;
+    // استلام المهام المنتظرة (مع تجاهل المهام التي اعتذر عنها نفس العامل مسبقاً)
+    function claimWaitingTasksIfEligible() {
+      if (!currentWorker || currentWorker.disabled || currentWorker.status === "frozen") return;
+      const priorityId = state.settings.priorityWorkerId || "auto";
+      const isPriorityMe = priorityId === currentWorker.id;
+      const isAutoAndOnline = priorityId === "auto" && currentWorker.online === true;
 
-      const waiting = Object.entries(state.tasks).filter(([id, t]) => t.status === "waiting_worker");
+      if (!isPriorityMe && !isAutoAndOnline) return;
+
+      const waiting = Object.entries(state.tasks).filter(([id, t]) => {
+        const declinedByMe = t.declinedBy && t.declinedBy[currentWorker.id];
+        return t.status === "waiting_worker" && !declinedByMe;
+      });
       if (waiting.length === 0) return;
 
       const updates = {};
@@ -534,12 +671,57 @@
       showToast("تم نسخ الرقم: " + serial);
     }
 
-    async function markTaskDone(taskId) {
-      await db.ref("haddith_tasks/" + taskId).update({
-        status: "done",
-        completedAt: Date.now()
+    // =========================================================================
+    // تأكيد التحديث + إلغاء الاستلام وتحويله لمُحدِّث آخر
+    // =========================================================================
+    function promptConfirmDone(taskId, serialNum) {
+      openConfirmModal({
+        title: "تأكيد إتمام التحديث",
+        message: `هل أنت متأكد أنك قمت بتحديث الرقم <strong class="num" style="color:var(--gold); font-size:1.05rem;">${serialNum}</strong> بنجاح؟`,
+        icon: "fa-circle-check",
+        color: "var(--green)",
+        btnText: "نعم، تم التحديث",
+        btnClass: "btn-green",
+        onConfirm: async () => {
+          await db.ref("haddith_tasks/" + taskId).update({
+            status: "done",
+            completedAt: Date.now()
+          });
+          showToast("تم تأكيد التحديث بنجاح");
+        }
       });
-      showToast("تم تأكيد التحديث بنجاح");
+    }
+
+    function promptCancelTask(taskId, serialNum) {
+      openConfirmModal({
+        title: "إلغاء استلام الرقم",
+        message: `هل أنت متأكد من إلغاء الرقم <strong class="num" style="color:var(--gold); font-size:1.05rem;">${serialNum}</strong>؟ سيتم سحبه من قائمتك وتحويله لمُحدِّث آخر.`,
+        icon: "fa-triangle-exclamation",
+        color: "var(--red)",
+        btnText: "نعم، إلغاء وتحويل",
+        btnClass: "btn-danger",
+        onConfirm: async () => {
+          // البحث عن مُحدِّث آخر متصل حالياً لتوجيه الرقم إليه فوراً
+          const tasksArr = Object.values(state.tasks);
+          const otherOnlineWorkers = Object.entries(state.users)
+            .filter(([id, u]) => id !== currentWorker.id && u.role === "worker" && u.online === true && !u.disabled && u.status !== "frozen")
+            .sort((a, b) => {
+              const loadA = tasksArr.filter(t => t.workerId === a[0] && t.status === "assigned").length;
+              const loadB = tasksArr.filter(t => t.workerId === b[0] && t.status === "assigned").length;
+              return loadA - loadB;
+            });
+
+          const nextWorkerId = otherOnlineWorkers.length > 0 ? otherOnlineWorkers[0][0] : "";
+          const updates = {};
+          updates[`haddith_tasks/${taskId}/declinedBy/${currentWorker.id}`] = true;
+          updates[`haddith_tasks/${taskId}/workerId`] = nextWorkerId;
+          updates[`haddith_tasks/${taskId}/workerRate`] = nextWorkerId ? Number(state.users[nextWorkerId]?.rate || 0) : 0;
+          updates[`haddith_tasks/${taskId}/status`] = nextWorkerId ? "assigned" : "waiting_worker";
+
+          await db.ref().update(updates);
+          showToast(nextWorkerId ? "تم تحويل الرقم لمُحدِّث آخر متصل" : "تم إلغاء الرقم وإعادته لقائمة الانتظار");
+        }
+      });
     }
 
     function renderWorkerDashboard(force = false) {
@@ -556,7 +738,6 @@
       const banner = document.getElementById("workerOnlineBanner");
       banner.classList.toggle("is-online", isOnline);
 
-      document.getElementById("workerGreeting").textContent = "المُحدِّث: " + currentWorker.name;
       document.getElementById("workerStatusTitle").textContent = isOnline ? "متصل الآن (تستقبل الأرقام)" : "غير متصل حالياً";
       document.getElementById("workerStatusSub").textContent = isOnline ? "أي رقم جديد سيظهر لك هنا فوراً" : "اضغط على الزر لتفعيل الاستقبال";
       document.getElementById("workerToggleText").textContent = isOnline ? "متصل" : "تشغيل";
@@ -567,10 +748,10 @@
       const done = myTasks.filter(([id, t]) => t.status === "done");
 
       const settled = Number(currentWorker.settledCount || 0);
-      const unpaidCount = Math.max(0, done.length - settled);
-      const earnings = unpaidCount * Number(currentWorker.rate || 0);
+      const currentCycleDone = Math.max(0, done.length - settled);
+      const earnings = currentCycleDone * Number(currentWorker.rate || 0);
 
-      document.getElementById("workerDoneCount").textContent = toEnDigits(done.length);
+      document.getElementById("workerDoneCount").textContent = toEnDigits(currentCycleDone);
       document.getElementById("workerEarnings").textContent = toEnDigits(earnings);
       document.getElementById("workerPendingCount").textContent = toEnDigits(pending.length);
 
@@ -578,24 +759,32 @@
       if (pending.length === 0) {
         listEl.innerHTML = `<p style="text-align:center; color:var(--text-muted); padding:26px 0;">لا توجد أرقام في قائمتك حالياً</p>`;
       } else {
-        listEl.innerHTML = pending.map(([id, t]) => `
-          <div class="task-item">
-            <div class="task-header">
-              <span class="serial-display num">${toEnDigits(t.serial)}</span>
-              <button class="btn btn-outline btn-sm" onclick="copySerial('${toEnDigits(t.serial)}')">
-                <i class="fa-regular fa-copy"></i> نسخ
-              </button>
+        listEl.innerHTML = pending.map(([id, t]) => {
+          const cleanSerial = toEnDigits(t.serial);
+          return `
+            <div class="task-item">
+              <div class="task-header">
+                <span class="serial-display num">${cleanSerial}</span>
+                <button class="btn btn-outline btn-sm" onclick="copySerial('${cleanSerial}')">
+                  <i class="fa-regular fa-copy"></i> نسخ
+                </button>
+              </div>
+              <div class="task-actions-grid">
+                <button class="btn btn-green" onclick="promptConfirmDone('${id}', '${cleanSerial}')">
+                  <i class="fa-solid fa-check-double"></i> تم التحديث
+                </button>
+                <button class="btn btn-danger" onclick="promptCancelTask('${id}', '${cleanSerial}')">
+                  <i class="fa-solid fa-xmark"></i> إلغاء
+                </button>
+              </div>
             </div>
-            <button class="btn btn-green" onclick="markTaskDone('${id}')">
-              <i class="fa-solid fa-check-double"></i> تم التحديث
-            </button>
-          </div>
-        `).join("");
+          `;
+        }).join("");
       }
     }
 
-    initFirebaseSync();
-    checkWorkerView();
+    initSync();
+    routeWorkerView(true);
   </script>
 </body>
 </html>
