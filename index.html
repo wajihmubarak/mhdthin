@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>حدِث لي | بوابة المُحدِّثين</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
+
+  <style>
+    :root {
+      --bg-dark: #090b10;
+      --bg-card: rgba(20, 25, 38, 0.85);
+      --bg-input: rgba(13, 17, 26, 0.94);
+      --gold: #f5b942;
+      --gold-dark: #c98e1e;
+      --gold-glow: rgba(245, 185, 66, 0.25);
+      --green: #10b981;
+      --green-glow: rgba(16, 185, 129, 0.28);
+      --red: #ef4444;
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-gold: rgba(245, 185, 66, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Cairo', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: radial-gradient(circle at top right, #161d30 0%, var(--bg-dark) 55%);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding-bottom: 32px;
+      overflow-x: hidden;
+    }
+
+    .num {
+      font-variant-numeric: lining-nums;
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+
+    .glass {
+      background: var(--bg-card);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .glass-gold {
+      border-color: var(--border-gold);
+      box-shadow: 0 8px 32px rgba(245, 185, 66, 0.08);
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(9, 11, 16, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.15rem;
+      background: linear-gradient(135deg, #ffe082, var(--gold));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand i {
+      -webkit-text-fill-color: var(--gold);
+      font-size: 1.25rem;
+    }
+
+    .conn-badge {
+      font-size: 0.72rem;
+      padding: 4px 10px;
+      border-radius: 20px;
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--green);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .conn-badge.offline {
+      background: rgba(245, 158, 11, 0.15);
+      color: #fbbf24;
+      border-color: rgba(245, 158, 11, 0.3);
+    }
+
+    .container {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    input {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px var(--gold-glow);
+    }
+
+    .btn {
+      width: 100%;
+      padding: 13px 16px;
+      border: none;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.15s, opacity 0.2s;
+    }
+
+    .btn:active { transform: scale(0.98); }
+
+    .btn-gold {
+      background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+      color: #0b0d12;
+      box-shadow: 0 4px 18px var(--gold-glow);
+    }
+
+    .btn-green {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #fff;
+      box-shadow: 0 4px 16px var(--green-glow);
+    }
+
+    .btn-outline {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+    }
+
+    .btn-sm {
+      padding: 8px 14px;
+      font-size: 0.85rem;
+      border-radius: 10px;
+      width: auto;
+    }
+
+    /* Online Toggle Banner */
+    .online-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px;
+      border-radius: 16px;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      background: rgba(239, 68, 68, 0.08);
+      transition: all 0.3s ease;
+    }
+
+    .online-banner.is-online {
+      background: rgba(16, 185, 129, 0.14);
+      border-color: rgba(16, 185, 129, 0.5);
+      box-shadow: 0 0 25px rgba(16, 185, 129, 0.16);
+    }
+
+    .toggle-btn {
+      padding: 11px 22px;
+      border-radius: 30px;
+      border: none;
+      font-weight: 800;
+      font-size: 0.92rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--red);
+      color: #fff;
+      transition: all 0.25s;
+      flex-shrink: 0;
+    }
+
+    .online-banner.is-online .toggle-btn {
+      background: var(--green);
+      box-shadow: 0 0 16px var(--green-glow);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .stat-card {
+      background: rgba(15, 19, 30, 0.88);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 10px;
+      text-align: center;
+    }
+
+    .stat-val {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--gold);
+      margin-top: 4px;
+    }
+
+    .task-item {
+      background: rgba(15, 19, 30, 0.92);
+      border: 1px solid var(--border-gold);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .task-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .serial-display {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #fff;
+      letter-spacing: 1.5px;
+      background: rgba(255, 255, 255, 0.06);
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .badge-wait {
+      font-size: 0.8rem;
+      padding: 4px 11px;
+      border-radius: 8px;
+      font-weight: 700;
+      background: rgba(245, 158, 11, 0.16);
+      color: #fbbf24;
+    }
+
+    .toast {
+      position: fixed;
+      top: 70px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      background: #1e293b;
+      color: #fff;
+      border: 1px solid var(--border-gold);
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand">
+      <i class="fa-solid fa-bolt"></i>
+      <span>بوابة المُحدِّثين</span>
+    </div>
+    <span id="connStatus" class="conn-badge offline">
+      <i class="fa-solid fa-circle" style="font-size:7px;"></i> جاري الربط...
+    </span>
+  </header>
+
+  <div id="toast" class="toast"></div>
+
+  <!-- ================= WORKER LOGIN ================= -->
+  <main id="workerLoginView" class="container">
+    <div class="glass glass-gold" style="margin-top: 24px;">
+      <div style="text-align:center; margin-bottom:20px;">
+        <i class="fa-solid fa-user-check" style="font-size:2.5rem; color:var(--gold); margin-bottom:8px;"></i>
+        <h2 style="font-size:1.3rem;">دخول المُحدِّثين</h2>
+        <p style="color:var(--text-muted); font-size:0.85rem;">أدخل رقم الهاتف وكلمة المرور المسجلة من الإدارة</p>
+      </div>
+
+      <div style="margin-bottom:12px;">
+        <label>رقم الهاتف</label>
+        <input type="text" id="wPhoneInp" placeholder="09xxxxxxxx" oninput="this.value = toEnDigits(this.value)" />
+      </div>
+
+      <div style="margin-bottom:16px;">
+        <label>كلمة المرور</label>
+        <input type="password" id="wPassInp" placeholder="••••••••" />
+      </div>
+
+      <button class="btn btn-gold" id="wLoginBtn" onclick="loginWorker()">
+        <i class="fa-solid fa-arrow-left"></i> دخول للعمل
+      </button>
+    </div>
+  </main>
+
+  <!-- ================= WORKER DASHBOARD ================= -->
+  <main id="workerPanelView" class="container hidden">
+    <!-- Greeting & Online Switch -->
+    <div id="workerOnlineBanner" class="online-banner">
+      <div>
+        <div style="font-size:0.8rem; color:var(--gold); font-weight:700;" id="workerGreeting">مرحباً</div>
+        <div style="font-weight:800; font-size:1rem;" id="workerStatusTitle">غير متصل حالياً</div>
+        <div style="font-size:0.78rem; color:var(--text-muted);" id="workerStatusSub">اضغط متصل لاستقبال الأرقام فوراً</div>
+      </div>
+      <button class="toggle-btn" onclick="toggleWorkerOnline()">
+        <i class="fa-solid fa-power-off"></i>
+        <span id="workerToggleText">متصل</span>
+      </button>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div style="font-size:0.78rem; color:var(--text-muted);">الأرقام المنجزة</div>
+        <div class="stat-val num" id="workerDoneCount">0</div>
+      </div>
+      <div class="stat-card">
+        <div style="font-size:0.78rem; color:var(--text-muted);">المستحقات الحالية (SDG)</div>
+        <div class="stat-val num" id="workerEarnings">0</div>
+      </div>
+    </div>
+
+    <!-- Assigned Serials Queue -->
+    <div class="glass">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <h3 style="font-size:1.05rem;">
+          <i class="fa-solid fa-microchip" style="color:var(--gold);"></i> الأرقام المطلوب تحديثها
+        </h3>
+        <span class="badge-wait num" id="workerPendingCount">0</span>
+      </div>
+
+      <div id="workerTasksList">
+        <p style="text-align:center; color:var(--text-muted); padding:26px 0;">لا توجد أرقام في قائمتك حالياً</p>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyAMoCkT_Oq608TyB7zeO3MCe88Wetslq5w",
+      authDomain: "alkahin.firebaseapp.com",
+      databaseURL: "https://alkahin-default-rtdb.firebaseio.com",
+      projectId: "alkahin",
+      storageBucket: "alkahin.firebasestorage.app",
+      messagingSenderId: "392023178967",
+      appId: "1:392023178967:web:5d9b3d6d63f0b5ea027a92",
+      measurementId: "G-88EM5JFMT6"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    let currentWorker = JSON.parse(localStorage.getItem("haddith_worker_session") || "null");
+    let state = {
+      settings: { routingMode: "auto" },
+      users: {},
+      tasks: {}
+    };
+    let lastRenderHash = "";
+
+    function toEnDigits(str) {
+      if (str === null || str === undefined) return "";
+      return String(str)
+        .replace(/[٠-٩]/g, d => "0123456789"["٠١٢٣٤٥٦٧٨٩".indexOf(d)])
+        .replace(/[۰-۹]/g, d => "0123456789"["۰۱۲۳۴۵۶۷۸۹".indexOf(d)]);
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2600);
+    }
+
+    async function loginWorker() {
+      const phone = toEnDigits(document.getElementById("wPhoneInp").value.trim());
+      const pass = document.getElementById("wPassInp").value.trim();
+
+      if (!phone || !pass) return showToast("أدخل رقم الهاتف وكلمة المرور");
+
+      const btn = document.getElementById("wLoginBtn");
+      btn.disabled = true;
+
+      try {
+        const snap = await db.ref("haddith_users").once("value");
+        const users = snap.val() || {};
+        const found = Object.entries(users).find(([id, u]) => u.role === "worker" && u.phone === phone && u.pass === pass);
+
+        if (!found) return showToast("بيانات الدخول غير صحيحة");
+        if (found[1].disabled) return showToast("تم إيقاف حسابك من الإدارة");
+
+        currentWorker = { id: found[0], ...found[1] };
+        localStorage.setItem("haddith_worker_session", JSON.stringify(currentWorker));
+        checkWorkerView();
+      } catch (e) {
+        showToast("خطأ في الاتصال بالشبكة");
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function checkWorkerView() {
+      const loggedIn = !!currentWorker;
+      document.getElementById("workerLoginView").classList.toggle("hidden", loggedIn);
+      document.getElementById("workerPanelView").classList.toggle("hidden", !loggedIn);
+      if (loggedIn) renderWorkerDashboard(true);
+    }
+
+    function initFirebaseSync() {
+      db.ref(".info/connected").on("value", snap => {
+        const el = document.getElementById("connStatus");
+        if (snap.val() === true) {
+          el.className = "conn-badge";
+          el.innerHTML = `<i class="fa-solid fa-circle" style="font-size:7px;"></i> متصل لحظياً`;
+        } else {
+          el.className = "conn-badge offline";
+          el.innerHTML = `<i class="fa-solid fa-circle" style="font-size:7px;"></i> جاري الاتصال...`;
+        }
+      });
+
+      db.ref("haddith_settings").on("value", snap => {
+        if (snap.val()) state.settings = { ...state.settings, ...snap.val() };
+      });
+
+      db.ref("haddith_users").on("value", snap => {
+        state.users = snap.val() || {};
+        if (currentWorker && state.users[currentWorker.id]) {
+          if (state.users[currentWorker.id].disabled) {
+            currentWorker = null;
+            localStorage.removeItem("haddith_worker_session");
+            checkWorkerView();
+            return showToast("تم إيقاف حسابك من الإدارة");
+          }
+          currentWorker = { id: currentWorker.id, ...state.users[currentWorker.id] };
+          localStorage.setItem("haddith_worker_session", JSON.stringify(currentWorker));
+        }
+        claimWaitingTasksIfOnline();
+        renderWorkerDashboard();
+      });
+
+      db.ref("haddith_tasks").on("value", snap => {
+        state.tasks = snap.val() || {};
+        claimWaitingTasksIfOnline();
+        renderWorkerDashboard();
+      });
+    }
+
+    // سحب أي أرقام منتظرة تلقائياً بمجرد تفعيل زر "متصل"
+    function claimWaitingTasksIfOnline() {
+      if (!currentWorker || !currentWorker.online || currentWorker.disabled) return;
+      if (state.settings.routingMode !== "auto") return;
+
+      const waiting = Object.entries(state.tasks).filter(([id, t]) => t.status === "waiting_worker");
+      if (waiting.length === 0) return;
+
+      const updates = {};
+      waiting.forEach(([taskId]) => {
+        updates["haddith_tasks/" + taskId + "/workerId"] = currentWorker.id;
+        updates["haddith_tasks/" + taskId + "/workerRate"] = Number(currentWorker.rate || 0);
+        updates["haddith_tasks/" + taskId + "/status"] = "assigned";
+      });
+      db.ref().update(updates);
+    }
+
+    async function toggleWorkerOnline() {
+      if (!currentWorker) return;
+      const nextState = !currentWorker.online;
+      await db.ref("haddith_users/" + currentWorker.id).update({ online: nextState });
+      showToast(nextState ? "أنت الآن متصل وتستقبل الأرقام فوراً" : "تم إيقاف استقبال الأرقام");
+    }
+
+    function copySerial(serial) {
+      navigator.clipboard.writeText(serial);
+      showToast("تم نسخ الرقم: " + serial);
+    }
+
+    async function markTaskDone(taskId) {
+      await db.ref("haddith_tasks/" + taskId).update({
+        status: "done",
+        completedAt: Date.now()
+      });
+      showToast("تم تأكيد التحديث بنجاح");
+    }
+
+    function renderWorkerDashboard(force = false) {
+      if (!currentWorker) return;
+
+      const hash = JSON.stringify({
+        worker: currentWorker,
+        tasks: state.tasks
+      });
+      if (!force && hash === lastRenderHash) return;
+      lastRenderHash = hash;
+
+      const isOnline = !!currentWorker.online;
+      const banner = document.getElementById("workerOnlineBanner");
+      banner.classList.toggle("is-online", isOnline);
+
+      document.getElementById("workerGreeting").textContent = "المُحدِّث: " + currentWorker.name;
+      document.getElementById("workerStatusTitle").textContent = isOnline ? "متصل الآن (تستقبل الأرقام)" : "غير متصل حالياً";
+      document.getElementById("workerStatusSub").textContent = isOnline ? "أي رقم جديد سيظهر لك هنا فوراً" : "اضغط على الزر لتفعيل الاستقبال";
+      document.getElementById("workerToggleText").textContent = isOnline ? "متصل" : "تشغيل";
+
+      const allTasks = Object.entries(state.tasks).sort((a, b) => a[1].createdAt - b[1].createdAt);
+      const myTasks = allTasks.filter(([id, t]) => t.workerId === currentWorker.id);
+      const pending = myTasks.filter(([id, t]) => t.status === "assigned");
+      const done = myTasks.filter(([id, t]) => t.status === "done");
+
+      const settled = Number(currentWorker.settledCount || 0);
+      const unpaidCount = Math.max(0, done.length - settled);
+      const earnings = unpaidCount * Number(currentWorker.rate || 0);
+
+      document.getElementById("workerDoneCount").textContent = toEnDigits(done.length);
+      document.getElementById("workerEarnings").textContent = toEnDigits(earnings);
+      document.getElementById("workerPendingCount").textContent = toEnDigits(pending.length);
+
+      const listEl = document.getElementById("workerTasksList");
+      if (pending.length === 0) {
+        listEl.innerHTML = `<p style="text-align:center; color:var(--text-muted); padding:26px 0;">لا توجد أرقام في قائمتك حالياً</p>`;
+      } else {
+        listEl.innerHTML = pending.map(([id, t]) => `
+          <div class="task-item">
+            <div class="task-header">
+              <span class="serial-display num">${toEnDigits(t.serial)}</span>
+              <button class="btn btn-outline btn-sm" onclick="copySerial('${toEnDigits(t.serial)}')">
+                <i class="fa-regular fa-copy"></i> نسخ
+              </button>
+            </div>
+            <button class="btn btn-green" onclick="markTaskDone('${id}')">
+              <i class="fa-solid fa-check-double"></i> تم التحديث
+            </button>
+          </div>
+        `).join("");
+      }
+    }
+
+    initFirebaseSync();
+    checkWorkerView();
+  </script>
+</body>
+</html>
